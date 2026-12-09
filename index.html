@@ -1736,6 +1736,14 @@
       folder: 'cloud-music',
     };
 
+    // ── SUPABASE CLOUD SYNC CONFIG ─────────────────────────────────
+    const SUPABASE_CONFIG = {
+      url: 'https://vcqosaykxxsrknfqbcbf.supabase.co',
+      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZjcW9zYXlreHhzcmtuZnFiY2JmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NTI4MjUsImV4cCI6MjExMTEyODgyNX0.xnmZ3T5KyLo8mZY7n0ejtw-gusjoVAaS9v8j3uRBuZA',
+      table: 'sgyver_materials',
+      rowId: 'cloud_music_library',
+    };
+
     const STORAGE_KEY = 'cloudmusic_songs_v1';
     const DELETED_KEY = 'cloudmusic_deleted_v1';
 
@@ -1966,31 +1974,27 @@
       }
     }
 
+    function normalizeSong(s) {
+      return {
+        ...s,
+        mediaType: isVideoSong(s) ? 'video' : 'audio',
+      };
+    }
+
     function loadSongsFromStorage() {
       const deletedIds = getDeletedIds();
       const isDeleted = (s) => deletedIds.has(s.id) || deletedIds.has(s.audioUrl);
-      const normalize = (s) => ({
-        ...s,
-        mediaType: isVideoSong(s) ? 'video' : 'audio',
-      });
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw === null) {
-          state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalize);
+          state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalizeSong);
           saveSongsToStorage();
         } else {
           const parsed = JSON.parse(raw);
-          const stored = (Array.isArray(parsed) ? parsed : []).map(normalize);
-          const existingIds = new Set(stored.map((s) => s.id));
-          const existingUrls = new Set(stored.map((s) => s.audioUrl));
-          const missingDefaults = INITIAL_SONGS.filter(
-            (s) => !isDeleted(s) && !existingIds.has(s.id) && !existingUrls.has(s.audioUrl)
-          ).map(normalize);
-          state.songs = [...missingDefaults, ...stored];
-          if (missingDefaults.length > 0) saveSongsToStorage();
+          state.songs = (Array.isArray(parsed) ? parsed : []).map(normalizeSong);
         }
       } catch {
-        state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalize);
+        state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalizeSong);
       }
       applyFilterAndRender();
     }
@@ -2000,6 +2004,72 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.songs));
       } catch (err) {
         console.warn('Cannot save to localStorage:', err);
+      }
+    }
+
+    // ── SUPABASE CLOUD SYNC (ซิงค์รายชื่อเพลง/วิดีโอข้ามทุกเครื่องอัตโนมัติ) ──
+    async function fetchSongsFromCloud({ silent = false } = {}) {
+      try {
+        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?id=eq.${encodeURIComponent(SUPABASE_CONFIG.rowId)}&select=data`;
+        const res = await fetch(endpoint, {
+          headers: {
+            apikey: SUPABASE_CONFIG.anonKey,
+            Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+          },
+          cache: 'no-store',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && Array.isArray(rows[0].data)) {
+          const remoteSongs = rows[0].data.map(normalizeSong);
+          const prevJson = JSON.stringify(state.songs);
+          const nextJson = JSON.stringify(remoteSongs);
+          if (prevJson !== nextJson) {
+            state.songs = remoteSongs;
+            saveSongsToStorage();
+            applyFilterAndRender();
+          }
+          return remoteSongs;
+        }
+        // ถ้ายังไม่มีข้อมูลบนคลาวด์เลย ให้บันทึกชุดปัจจุบันขึ้นไปเป็นชุดเริ่มต้น
+        await saveSongsToCloud(state.songs, { silent: true });
+        return state.songs;
+      } catch (err) {
+        console.warn('Cloud fetch skipped:', err);
+        if (!silent) {
+          showToast('โหลดข้อมูลจากคลาวด์ไม่สำเร็จ (แสดงข้อมูลในเครื่องชั่วคราว)', 'error');
+        }
+        return null;
+      }
+    }
+
+    async function saveSongsToCloud(songsList, { silent = false } = {}) {
+      try {
+        const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?on_conflict=id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_CONFIG.anonKey,
+            Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates',
+          },
+          body: JSON.stringify([
+            {
+              id: SUPABASE_CONFIG.rowId,
+              data: songsList,
+              updated_at: new Date().toISOString(),
+            },
+          ]),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return true;
+      } catch (err) {
+        console.warn('Cloud save failed:', err);
+        if (!silent) {
+          showToast('บันทึกขึ้นคลาวด์ไม่สำเร็จ (บันทึกไว้ในเครื่องนี้แล้ว)', 'error');
+        }
+        return false;
       }
     }
 
@@ -2442,7 +2512,7 @@
       if (e.target === deleteModal) closeDelete();
     });
 
-    confirmDeleteBtn.addEventListener('click', () => {
+    confirmDeleteBtn.addEventListener('click', async () => {
       const song = pendingDeleteSong;
       if (!song) return;
 
@@ -2460,6 +2530,7 @@
       saveSongsToStorage();
       applyFilterAndRender();
       closeDelete();
+      await saveSongsToCloud(state.songs);
       showToast(`ลบเพลง "${song.title}" เรียบร้อยแล้ว`, 'success');
     });
 
@@ -2486,7 +2557,7 @@
       if (e.target === editModal) closeEdit();
     });
 
-    editForm.addEventListener('submit', (e) => {
+    editForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = editSongId.value;
       const title = editTitleInput.value.trim();
@@ -2503,6 +2574,7 @@
 
       applyFilterAndRender();
       closeEdit();
+      await saveSongsToCloud(state.songs);
       showToast('บันทึกข้อมูลเพลงแล้ว', 'success');
     });
 
@@ -2676,13 +2748,17 @@
           createdAt: audioResult.created_at || new Date().toISOString(),
         };
 
-        state.songs.unshift(song);
+        // ดึงรายการล่าสุดจากคลาวด์ก่อนรวม เพื่อไม่ให้ทับไฟล์ที่อัปจากเครื่องอื่น
+        const latestCloud = await fetchSongsFromCloud({ silent: true });
+        const baseList = Array.isArray(latestCloud) ? latestCloud : state.songs;
+        state.songs = [song, ...baseList.filter((s) => s.id !== song.id)];
         saveSongsToStorage();
         applyFilterAndRender();
+        await saveSongsToCloud(state.songs);
 
         state.isUploading = false;
         closeUpload();
-        showToast(`อัปโหลด "${song.title}" สำเร็จ!`, 'success');
+        showToast(`อัปโหลด "${song.title}" และซิงค์ทุกเครื่องแล้ว!`, 'success');
         playSongById(song.id);
       } catch (err) {
         state.isUploading = false;
@@ -2719,8 +2795,16 @@
 
     searchInput.addEventListener('input', applyFilterAndRender);
 
-    // Init
+    // Auto-sync เมื่อกลับมาเปิดแท็บนี้
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !state.isUploading) {
+        fetchSongsFromCloud({ silent: true });
+      }
+    });
+
+    // Init: โหลดจากเครื่องก่อนทันที แล้วซิงค์ข้อมูลล่าสุดจากคลาวด์
     loadSongsFromStorage();
+    fetchSongsFromCloud({ silent: true });
   </script>
 </body>
 </html>
