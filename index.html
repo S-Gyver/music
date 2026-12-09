@@ -203,6 +203,28 @@
       border-color: var(--border-strong);
     }
 
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.28);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fb7185, #f43f5e);
+    }
+
+    .delete-confirm-text {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .delete-confirm-text strong {
+      color: var(--text);
+    }
+
     /* Toolbar */
     .toolbar {
       display: flex;
@@ -460,6 +482,7 @@
     .row-action-btn svg {
       width: 16px;
       height: 16px;
+      pointer-events: none;
     }
 
     .row-action-btn:hover {
@@ -1492,6 +1515,25 @@
     </div>
   </div>
 
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">ยืนยันการลบเพลง</h2>
+        <button id="closeDeleteModal" class="icon-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div class="modal-form">
+        <p class="delete-confirm-text">
+          ต้องการลบเพลง <strong id="deleteSongTitle"></strong> ออกจากรายการใช่ไหม?
+        </p>
+        <div class="modal-actions">
+          <button id="cancelDeleteBtn" type="button" class="btn btn-secondary">ยกเลิก</button>
+          <button id="confirmDeleteBtn" type="button" class="btn btn-danger">ลบเพลง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
@@ -1687,20 +1729,22 @@
       }
     }
 
-    function markSongDeleted(id) {
+    function markSongDeleted(song) {
       try {
         const deleted = getDeletedIds();
-        deleted.add(id);
+        if (song?.id) deleted.add(song.id);
+        if (song?.audioUrl) deleted.add(song.audioUrl);
         localStorage.setItem(DELETED_KEY, JSON.stringify([...deleted]));
       } catch {}
     }
 
     function loadSongsFromStorage() {
       const deletedIds = getDeletedIds();
+      const isDeleted = (s) => deletedIds.has(s.id) || deletedIds.has(s.audioUrl);
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw === null) {
-          state.songs = INITIAL_SONGS.filter((s) => !deletedIds.has(s.id));
+          state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s));
           saveSongsToStorage();
         } else {
           const parsed = JSON.parse(raw);
@@ -1708,13 +1752,13 @@
           const existingIds = new Set(stored.map((s) => s.id));
           const existingUrls = new Set(stored.map((s) => s.audioUrl));
           const missingDefaults = INITIAL_SONGS.filter(
-            (s) => !deletedIds.has(s.id) && !existingIds.has(s.id) && !existingUrls.has(s.audioUrl)
+            (s) => !isDeleted(s) && !existingIds.has(s.id) && !existingUrls.has(s.audioUrl)
           );
           state.songs = [...missingDefaults, ...stored];
           if (missingDefaults.length > 0) saveSongsToStorage();
         }
       } catch {
-        state.songs = [...INITIAL_SONGS];
+        state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s));
       }
       applyFilterAndRender();
     }
@@ -2119,9 +2163,34 @@
       }
     }
 
-    function deleteSong(song) {
-      const ok = window.confirm(`ต้องการลบเพลง "${song.title}" ออกจากรายการใช่ไหม?`);
-      if (!ok) return;
+    // Delete Modal (แทน window.confirm เพื่อไม่ให้โดนบล็อกใน WebView/Preview)
+    const deleteModal = document.getElementById('deleteModal');
+    const closeDeleteModal = document.getElementById('closeDeleteModal');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const deleteSongTitleEl = document.getElementById('deleteSongTitle');
+    let pendingDeleteSong = null;
+
+    function openDeleteModal(song) {
+      pendingDeleteSong = song;
+      deleteSongTitleEl.textContent = `"${song.title}"`;
+      deleteModal.classList.remove('hidden');
+    }
+
+    function closeDelete() {
+      pendingDeleteSong = null;
+      deleteModal.classList.add('hidden');
+    }
+
+    closeDeleteModal.addEventListener('click', closeDelete);
+    cancelDeleteBtn.addEventListener('click', closeDelete);
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === deleteModal) closeDelete();
+    });
+
+    confirmDeleteBtn.addEventListener('click', () => {
+      const song = pendingDeleteSong;
+      if (!song) return;
 
       if (state.currentSongId === song.id) {
         audioEl.pause();
@@ -2133,10 +2202,15 @@
       }
 
       state.songs = state.songs.filter((s) => s.id !== song.id);
-      markSongDeleted(song.id);
+      markSongDeleted(song);
       saveSongsToStorage();
       applyFilterAndRender();
+      closeDelete();
       showToast(`ลบเพลง "${song.title}" เรียบร้อยแล้ว`, 'success');
+    });
+
+    function deleteSong(song) {
+      openDeleteModal(song);
     }
 
     // Edit Modal
