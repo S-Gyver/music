@@ -453,6 +453,148 @@
       font-size: 0.72rem;
     }
 
+    .format-badge.video-badge {
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+    }
+
+    /* Filter Pills */
+    .filter-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .filter-tab:hover {
+      color: var(--text);
+    }
+
+    .filter-tab.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    /* Video Stage */
+    .video-stage {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
+      transition: opacity 0.2s ease;
+    }
+
+    .video-stage.collapsed {
+      height: 0;
+      margin-bottom: 0;
+      border-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .video-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 11, 16, 0.55);
+    }
+
+    .video-stage-meta {
+      min-width: 0;
+    }
+
+    .video-stage-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-stage-artist {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-stage-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      background: #000000;
+      aspect-ratio: 16 / 9;
+      max-height: 62vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      background: #000000;
+      display: block;
+    }
+
+    .video-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      background: rgba(168, 85, 247, 0.16);
+      color: #e9d5ff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s;
+    }
+
+    .video-toggle-pill:hover {
+      background: rgba(168, 85, 247, 0.28);
+    }
+
     .song-duration {
       font-size: 0.85rem;
       color: var(--text-muted);
@@ -1117,6 +1259,31 @@
         font-size: 0.82rem;
       }
 
+      .filter-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+
+      .filter-tab {
+        text-align: center;
+        padding: 8px 6px;
+      }
+
+      .video-stage {
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+
+      .video-stage-header {
+        padding: 10px 12px;
+      }
+
+      .video-frame,
+      .video-frame video {
+        max-height: 46vh;
+      }
+
       .search-box {
         min-width: 0;
         max-width: 100%;
@@ -1278,7 +1445,7 @@
         </div>
         <div>
           <h1 class="brand-title">CloudMusic</h1>
-          <p class="brand-sub">เก็บและสตรีมเพลงผ่าน Cloudinary</p>
+          <p class="brand-sub">เก็บและสตรีมเพลง / วิดีโอผ่าน Cloudinary</p>
         </div>
       </div>
 
@@ -1289,7 +1456,7 @@
             <polyline points="17 8 12 3 7 8" stroke-linecap="round" stroke-linejoin="round" />
             <line x1="12" y1="3" x2="12" y2="15" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
-          <span>อัปโหลดเพลง</span>
+          <span>อัปโหลดเพลง / วิดีโอ</span>
         </button>
       </div>
     </header>
@@ -1298,7 +1465,7 @@
     <section class="toolbar">
       <div class="stats">
         <div class="stat-chip">
-          <span class="stat-label">เพลงทั้งหมด</span>
+          <span class="stat-label">ทั้งหมด</span>
           <strong id="songCount">0</strong>
         </div>
         <div class="stat-chip">
@@ -1307,12 +1474,35 @@
         </div>
       </div>
 
+      <div class="filter-tabs" role="tablist" aria-label="กรองประเภทสื่อ">
+        <button class="filter-tab active" data-filter="all" type="button">ทั้งหมด</button>
+        <button class="filter-tab" data-filter="audio" type="button">เพลง</button>
+        <button class="filter-tab" data-filter="video" type="button">วิดีโอ</button>
+      </div>
+
       <div class="search-box">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" stroke-linecap="round" />
         </svg>
-        <input id="searchInput" type="search" placeholder="ค้นหาชื่อเพลง หรือศิลปิน..." autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="ค้นหาชื่อเพลง วิดีโอ หรือศิลปิน..." autocomplete="off" />
+      </div>
+    </section>
+
+    <!-- Video Stage (แสดงอัตโนมัติเมื่อเปิดเล่นวิดีโอ) -->
+    <section id="videoStage" class="video-stage collapsed" aria-label="ตัวเล่นวิดีโอ">
+      <div class="video-stage-header">
+        <div class="video-stage-meta">
+          <div id="videoStageTitle" class="video-stage-title">วิดีโอ</div>
+          <div id="videoStageArtist" class="video-stage-artist"></div>
+        </div>
+        <div class="video-stage-actions">
+          <button id="fullscreenVideoBtn" class="btn btn-secondary btn-sm" type="button">เต็มจอ</button>
+          <button id="hideVideoBtn" class="btn btn-secondary btn-sm" type="button">ซ่อนจอ</button>
+        </div>
+      </div>
+      <div class="video-frame">
+        <video id="audioEl" playsinline webkit-playsinline controls preload="metadata"></video>
       </div>
     </section>
 
@@ -1320,7 +1510,7 @@
     <main class="library-card">
       <div class="library-header">
         <span class="col-index">#</span>
-        <span class="col-title">เพลง</span>
+        <span class="col-title">เพลง / วิดีโอ</span>
         <span class="col-meta">รูปแบบ</span>
         <span class="col-duration">ความยาว</span>
         <span class="col-actions">จัดการ</span>
@@ -1336,10 +1526,10 @@
             <circle cx="12" cy="12" r="3" />
           </svg>
         </div>
-        <h3 id="emptyTitle">ยังไม่มีเพลงในคลังของคุณ</h3>
-        <p id="emptyDesc">อัปโหลดไฟล์ MP3, WAV, M4A หรือ OGG ขึ้น Cloudinary แล้วกดฟังได้ทันที</p>
+        <h3 id="emptyTitle">ยังไม่มีเพลงหรือวิดีโอในคลัง</h3>
+        <p id="emptyDesc">อัปโหลดไฟล์ MP3, WAV, M4A หรือวิดีโอ MP4, MOV, WEBM ขึ้น Cloudinary แล้วกดเปิดได้ทันที</p>
         <button id="emptyUploadBtn" class="btn btn-primary" type="button">
-          อัปโหลดเพลงแรกเลย
+          อัปโหลดไฟล์แรกเลย
         </button>
       </div>
     </main>
@@ -1357,8 +1547,9 @@
       </div>
       <div class="player-meta">
         <div id="playerTitle" class="player-title">ยังไม่ได้เลือกเพลง</div>
-        <div id="playerArtist" class="player-artist">เลือกเพลงจากรายการด้านบนเพื่อเริ่มฟัง</div>
+        <div id="playerArtist" class="player-artist">เลือกเพลงหรือวิดีโอจากรายการด้านบนเพื่อเริ่มเล่น</div>
       </div>
+      <button id="toggleVideoStageBtn" class="video-toggle-pill hidden" type="button">🎬 ดูวิดีโอ</button>
     </div>
 
     <div class="player-controls-wrap">
@@ -1433,17 +1624,17 @@
   <div id="uploadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="uploadModalTitle">อัปโหลดเพลงขึ้น Cloudinary</h2>
+        <h2 id="uploadModalTitle">อัปโหลดเพลง / วิดีโอขึ้น Cloudinary</h2>
         <button id="closeUploadModal" class="icon-btn" type="button" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
 
       <form id="uploadForm" class="modal-form">
         <!-- Drop Zone -->
         <div id="dropZone" class="drop-zone">
-          <input id="audioFileInput" type="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4" hidden />
-          <div class="drop-icon">🎵</div>
-          <p class="drop-title">ลากไฟล์เพลงมาวางที่นี่ หรือ <span class="link-text">คลิกเพื่อเลือกไฟล์</span></p>
-          <p class="drop-hint">รองรับ MP3, WAV, M4A, OGG, FLAC, AAC, MP4 (สูงสุด 100 MB)</p>
+          <input id="audioFileInput" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.mov,.webm,.mkv" hidden />
+          <div class="drop-icon">🎵 / 🎬</div>
+          <p class="drop-title">ลากไฟล์เพลงหรือวิดีโอมาวางที่นี่ หรือ <span class="link-text">คลิกเพื่อเลือกไฟล์</span></p>
+          <p class="drop-hint">รองรับเพลง (MP3, WAV, M4A, OGG) และวิดีโอ (MP4, MOV, WEBM) สูงสุด 100 MB</p>
           <div id="selectedAudioInfo" class="selected-file hidden"></div>
         </div>
 
@@ -1460,13 +1651,13 @@
 
           <div class="form-fields">
             <div class="field">
-              <label for="titleInput" class="field-label">ชื่อเพลง</label>
-              <input id="titleInput" type="text" placeholder="เช่น ยินดีที่ไม่รู้จัก" required />
+              <label for="titleInput" class="field-label">ชื่อเพลง / วิดีโอ</label>
+              <input id="titleInput" type="text" placeholder="เช่น ปู่ย่า พันล้าน" required />
             </div>
 
             <div class="field">
-              <label for="artistInput" class="field-label">ศิลปิน</label>
-              <input id="artistInput" type="text" placeholder="เช่น 25hours (ไม่บังคับ)" />
+              <label for="artistInput" class="field-label">ศิลปิน / ผู้สร้าง</label>
+              <input id="artistInput" type="text" placeholder="ไม่บังคับ" />
             </div>
           </div>
         </div>
@@ -1537,8 +1728,6 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <audio id="audioEl" preload="metadata"></audio>
-
   <script>
     // ── CLOUDINARY CONFIG ──────────────────────────────────────────
     const CLOUDINARY = {
@@ -1556,6 +1745,7 @@
         id: 'pu-ya-pan-lan-20261209',
         title: 'ปู่ย่า พันล้าน',
         artist: 'ไม่ระบุศิลปิน',
+        mediaType: 'video',
         audioUrl: 'https://res.cloudinary.com/xn7rvu6g/video/upload/v1796805663/cloud-music/audio/bwgrg8fnrop3vf89bput.mp4',
         audioPublicId: 'cloud-music/audio/bwgrg8fnrop3vf89bput',
         coverUrl: null,
@@ -1569,6 +1759,7 @@
         id: '8f3f8cb5-590b-4eb2-8279-45856d4c6dc6',
         title: '202612091249-_2_',
         artist: 'ไม่ระบุศิลปิน',
+        mediaType: 'audio',
         audioUrl: 'https://res.cloudinary.com/xn7rvu6g/video/upload/v1796802858/cloud-music/audio/nvtr9za4sjpvuegzv7xc.mp3',
         audioPublicId: 'cloud-music/audio/nvtr9za4sjpvuegzv7xc',
         coverUrl: null,
@@ -1583,8 +1774,10 @@
     const state = {
       songs: [],
       filteredSongs: [],
+      mediaFilter: 'all', // 'all' | 'audio' | 'video'
       currentSongId: null,
       isPlaying: false,
+      videoStageOpen: false,
       shuffle: false,
       repeatMode: 'off', // 'off' | 'all' | 'one'
       selectedAudioFile: null,
@@ -1603,6 +1796,13 @@
 
     // DOM Elements
     const audioEl = document.getElementById('audioEl');
+    const videoStage = document.getElementById('videoStage');
+    const videoStageTitle = document.getElementById('videoStageTitle');
+    const videoStageArtist = document.getElementById('videoStageArtist');
+    const fullscreenVideoBtn = document.getElementById('fullscreenVideoBtn');
+    const hideVideoBtn = document.getElementById('hideVideoBtn');
+    const toggleVideoStageBtn = document.getElementById('toggleVideoStageBtn');
+    const filterTabBtns = document.querySelectorAll('.filter-tab');
     const openUploadBtn = document.getElementById('openUploadBtn');
     const emptyUploadBtn = document.getElementById('emptyUploadBtn');
     const songCountEl = document.getElementById('songCount');
@@ -1738,27 +1938,59 @@
       } catch {}
     }
 
+    const VIDEO_FORMATS = new Set(['MP4', 'MOV', 'WEBM', 'MKV', 'AVI', 'M4V']);
+
+    function isVideoSong(song) {
+      if (!song) return false;
+      if (song.mediaType === 'video') return true;
+      if (song.mediaType === 'audio') return false;
+      const fmt = String(song.format || '').toUpperCase();
+      if (VIDEO_FORMATS.has(fmt)) return true;
+      return /\.(mp4|mov|webm|mkv|avi|m4v)(\?|$)/i.test(song.audioUrl || '');
+    }
+
+    function isVideoFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith('video/')) return true;
+      return /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(file.name || '');
+    }
+
+    function setVideoStageVisible(visible) {
+      state.videoStageOpen = Boolean(visible);
+      videoStage.classList.toggle('collapsed', !state.videoStageOpen);
+      const current = state.songs.find((s) => s.id === state.currentSongId);
+      const showToggle = Boolean(current && isVideoSong(current));
+      toggleVideoStageBtn.classList.toggle('hidden', !showToggle);
+      if (showToggle) {
+        toggleVideoStageBtn.textContent = state.videoStageOpen ? 'ซ่อนวิดีโอ' : '🎬 ดูวิดีโอ';
+      }
+    }
+
     function loadSongsFromStorage() {
       const deletedIds = getDeletedIds();
       const isDeleted = (s) => deletedIds.has(s.id) || deletedIds.has(s.audioUrl);
+      const normalize = (s) => ({
+        ...s,
+        mediaType: isVideoSong(s) ? 'video' : 'audio',
+      });
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw === null) {
-          state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s));
+          state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalize);
           saveSongsToStorage();
         } else {
           const parsed = JSON.parse(raw);
-          const stored = Array.isArray(parsed) ? parsed : [];
+          const stored = (Array.isArray(parsed) ? parsed : []).map(normalize);
           const existingIds = new Set(stored.map((s) => s.id));
           const existingUrls = new Set(stored.map((s) => s.audioUrl));
           const missingDefaults = INITIAL_SONGS.filter(
             (s) => !isDeleted(s) && !existingIds.has(s.id) && !existingUrls.has(s.audioUrl)
-          );
+          ).map(normalize);
           state.songs = [...missingDefaults, ...stored];
           if (missingDefaults.length > 0) saveSongsToStorage();
         }
       } catch {
-        state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s));
+        state.songs = INITIAL_SONGS.filter((s) => !isDeleted(s)).map(normalize);
       }
       applyFilterAndRender();
     }
@@ -1809,13 +2041,15 @@
     // Rendering
     function applyFilterAndRender() {
       const query = searchInput.value.trim().toLowerCase();
-      state.filteredSongs = query
-        ? state.songs.filter(
-            (s) =>
-              (s.title || '').toLowerCase().includes(query) ||
-              (s.artist || '').toLowerCase().includes(query)
-          )
-        : [...state.songs];
+      state.filteredSongs = state.songs.filter((s) => {
+        if (state.mediaFilter === 'video' && !isVideoSong(s)) return false;
+        if (state.mediaFilter === 'audio' && isVideoSong(s)) return false;
+        if (!query) return true;
+        return (
+          (s.title || '').toLowerCase().includes(query) ||
+          (s.artist || '').toLowerCase().includes(query)
+        );
+      });
 
       songCountEl.textContent = String(state.songs.length);
       const totalBytes = state.songs.reduce((acc, s) => acc + (s.bytes || 0), 0);
@@ -1845,6 +2079,7 @@
 
       state.filteredSongs.forEach((song, index) => {
         const isCurrent = song.id === state.currentSongId;
+        const isVid = isVideoSong(song);
         const row = document.createElement('div');
         row.className = `song-row${isCurrent ? ' active' : ''}`;
         row.dataset.id = song.id;
@@ -1853,11 +2088,16 @@
           ? `<div class="eq-bars${state.isPlaying ? '' : ' paused'}"><span></span><span></span><span></span></div>`
           : `<span>${index + 1}</span>`;
 
-        const thumbHtml = song.coverUrl
-          ? `<img src="${escapeHtml(song.coverUrl)}" alt="${escapeHtml(song.title)}" loading="lazy" />`
+        const fallbackSvg = isVid
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>`
           : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
 
+        const thumbHtml = song.coverUrl
+          ? `<img src="${escapeHtml(song.coverUrl)}" alt="${escapeHtml(song.title)}" loading="lazy" onerror="this.remove()" />`
+          : fallbackSvg;
+
         const thumbBg = song.coverUrl ? '' : `style="background:${COVER_GRADIENTS[hashIndex(song.id || song.title)]}"`;
+        const typeLabel = isVid ? `🎬 ${escapeHtml(song.format || 'VIDEO')}` : escapeHtml(song.format || 'AUDIO');
 
         row.innerHTML = `
           <div class="song-index">${indexHtml}</div>
@@ -1865,11 +2105,11 @@
             <div class="song-thumb" ${thumbBg}>${thumbHtml}</div>
             <div class="song-info">
               <div class="song-title">${escapeHtml(song.title)}</div>
-              <div class="song-artist">${escapeHtml(song.artist || 'ไม่ระบุศิลปิน')}<span class="mobile-only"> • ${escapeHtml(song.format || 'AUDIO')}${song.duration ? ' • ' + formatTime(song.duration) : ''}</span></div>
+              <div class="song-artist">${escapeHtml(song.artist || 'ไม่ระบุศิลปิน')}<span class="mobile-only"> • ${typeLabel}${song.duration ? ' • ' + formatTime(song.duration) : ''}</span></div>
             </div>
           </div>
           <div class="song-meta">
-            <span class="format-badge">${escapeHtml(song.format || 'AUDIO')}</span>
+            <span class="format-badge${isVid ? ' video-badge' : ''}">${typeLabel}</span>
             <span>${formatBytes(song.bytes)}</span>
           </div>
           <div class="song-duration">${song.duration ? formatTime(song.duration) : '--:--'}</div>
@@ -1921,20 +2161,27 @@
     function updatePlayerTrackUI(song) {
       if (!song) {
         playerTitle.textContent = 'ยังไม่ได้เลือกเพลง';
-        playerArtist.textContent = 'เลือกเพลงจากรายการด้านบนเพื่อเริ่มฟัง';
+        playerArtist.textContent = 'เลือกเพลงหรือวิดีโอจากรายการด้านบนเพื่อเริ่มเล่น';
         playerCover.style.background = '';
         playerCover.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+        setVideoStageVisible(false);
         return;
       }
 
+      const isVid = isVideoSong(song);
       playerTitle.textContent = song.title;
       playerArtist.textContent = song.artist || 'ไม่ระบุศิลปิน';
+      videoStageTitle.textContent = song.title;
+      videoStageArtist.textContent = song.artist || 'ไม่ระบุศิลปิน';
+
       if (song.coverUrl) {
         playerCover.style.background = '';
         playerCover.innerHTML = `<img src="${escapeHtml(song.coverUrl)}" alt="${escapeHtml(song.title)}" />`;
       } else {
         playerCover.style.background = COVER_GRADIENTS[hashIndex(song.id || song.title)];
-        playerCover.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#fff"><path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+        playerCover.innerHTML = isVid
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#fff"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:#fff"><path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
       }
     }
 
@@ -1960,6 +2207,13 @@
       currentTimeEl.textContent = '0:00';
       totalTimeEl.textContent = song.duration ? formatTime(song.duration) : '0:00';
 
+      if (isVideoSong(song)) {
+        setVideoStageVisible(true);
+        videoStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        setVideoStageVisible(false);
+      }
+
       audioEl
         .play()
         .then(() => {
@@ -1967,8 +2221,8 @@
           updatePlayIcons();
         })
         .catch((err) => {
-          console.error('Audio play failed:', err);
-          showToast('ไม่สามารถเล่นไฟล์เสียงนี้ได้ กรุณาลองใหม่', 'error');
+          console.error('Media play failed:', err);
+          showToast('ไม่สามารถเล่นไฟล์นี้ได้ กรุณาลองใหม่', 'error');
           state.isPlaying = false;
           updatePlayIcons();
         });
@@ -2291,7 +2545,8 @@
     function setSelectedAudio(file) {
       if (!file) return;
       state.selectedAudioFile = file;
-      selectedAudioInfo.textContent = `🎵 ${file.name} (${formatBytes(file.size)})`;
+      const icon = isVideoFile(file) ? '🎬' : '🎵';
+      selectedAudioInfo.textContent = `${icon} ${file.name} (${formatBytes(file.size)})`;
       selectedAudioInfo.classList.remove('hidden');
       if (!titleInput.value.trim()) {
         titleInput.value = file.name.replace(/\.[^/.]+$/, '');
@@ -2344,7 +2599,7 @@
       if (state.isUploading) return;
 
       if (!state.selectedAudioFile) {
-        showToast('กรุณาเลือกไฟล์เพลงก่อนครับ', 'error');
+        showToast('กรุณาเลือกไฟล์เพลงหรือวิดีโอก่อนครับ', 'error');
         return;
       }
 
@@ -2355,6 +2610,7 @@
 
       const title = titleInput.value.trim() || state.selectedAudioFile.name.replace(/\.[^/.]+$/, '');
       const artist = artistInput.value.trim() || 'ไม่ระบุศิลปิน';
+      const uploadingVideo = isVideoFile(state.selectedAudioFile);
 
       state.isUploading = true;
       submitUploadBtn.disabled = true;
@@ -2379,10 +2635,12 @@
         }
 
         const basePct = coverResult ? 20 : 0;
-        uploadProgressLabel.textContent = 'กำลังอัปโหลดไฟล์เพลงขึ้น Cloudinary...';
+        uploadProgressLabel.textContent = uploadingVideo
+          ? 'กำลังอัปโหลดวิดีโอขึ้น Cloudinary...'
+          : 'กำลังอัปโหลดไฟล์เพลงขึ้น Cloudinary...';
         const audioResult = await uploadToCloudinary(
           state.selectedAudioFile,
-          `${CLOUDINARY.folder}/audio`,
+          `${CLOUDINARY.folder}/${uploadingVideo ? 'video' : 'audio'}`,
           (pct) => {
             const totalPct = Math.min(99, basePct + Math.round((pct * (100 - basePct)) / 100));
             uploadProgressFill.style.width = `${totalPct}%`;
@@ -2394,16 +2652,26 @@
         uploadProgressPct.textContent = '100%';
 
         const extMatch = state.selectedAudioFile.name.match(/\.([^.]+)$/);
+        const detectedVideo =
+          uploadingVideo || (audioResult.is_audio === false && Number(audioResult.width) > 0);
+        const autoVideoCover =
+          !coverResult && detectedVideo && audioResult.secure_url
+            ? audioResult.secure_url
+                .replace('/video/upload/', '/video/upload/so_auto,w_400,h_400,c_fill,q_auto/')
+                .replace(/\.[^.]+$/, '.jpg')
+            : null;
+
         const song = {
           id: generateId(),
           title,
           artist,
+          mediaType: detectedVideo ? 'video' : 'audio',
           audioUrl: audioResult.secure_url,
           audioPublicId: audioResult.public_id,
-          coverUrl: coverResult ? coverResult.secure_url : null,
+          coverUrl: coverResult ? coverResult.secure_url : autoVideoCover,
           coverPublicId: coverResult ? coverResult.public_id : null,
           duration: typeof audioResult.duration === 'number' ? audioResult.duration : 0,
-          format: (audioResult.format || (extMatch ? extMatch[1] : 'AUDIO')).toUpperCase(),
+          format: (audioResult.format || (extMatch ? extMatch[1] : detectedVideo ? 'MP4' : 'AUDIO')).toUpperCase(),
           bytes: audioResult.bytes || state.selectedAudioFile.size || 0,
           createdAt: audioResult.created_at || new Date().toISOString(),
         };
@@ -2423,6 +2691,30 @@
         uploadProgressWrap.classList.add('hidden');
         showToast(err.message || 'อัปโหลดไม่สำเร็จ', 'error');
       }
+    });
+
+    // Video Stage Controls & Filter Tabs
+    hideVideoBtn.addEventListener('click', () => setVideoStageVisible(false));
+    toggleVideoStageBtn.addEventListener('click', () => {
+      setVideoStageVisible(!state.videoStageOpen);
+      if (state.videoStageOpen) {
+        videoStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    fullscreenVideoBtn.addEventListener('click', () => {
+      if (audioEl.requestFullscreen) {
+        audioEl.requestFullscreen().catch(() => {});
+      } else if (audioEl.webkitEnterFullscreen) {
+        audioEl.webkitEnterFullscreen();
+      }
+    });
+
+    filterTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mediaFilter = btn.dataset.filter || 'all';
+        filterTabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        applyFilterAndRender();
+      });
     });
 
     searchInput.addEventListener('input', applyFilterAndRender);
