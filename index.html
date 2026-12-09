@@ -1417,10 +1417,10 @@
       <form id="uploadForm" class="modal-form">
         <!-- Drop Zone -->
         <div id="dropZone" class="drop-zone">
-          <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" hidden />
+          <input id="audioFileInput" type="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4" hidden />
           <div class="drop-icon">🎵</div>
           <p class="drop-title">ลากไฟล์เพลงมาวางที่นี่ หรือ <span class="link-text">คลิกเพื่อเลือกไฟล์</span></p>
-          <p class="drop-hint">รองรับ MP3, WAV, M4A, OGG, FLAC, AAC (สูงสุด 100 MB)</p>
+          <p class="drop-hint">รองรับ MP3, WAV, M4A, OGG, FLAC, AAC, MP4 (สูงสุด 100 MB)</p>
           <div id="selectedAudioInfo" class="selected-file hidden"></div>
         </div>
 
@@ -1506,9 +1506,23 @@
     };
 
     const STORAGE_KEY = 'cloudmusic_songs_v1';
+    const DELETED_KEY = 'cloudmusic_deleted_v1';
 
-    // เพลงที่อัปโหลดไว้ก่อนหน้า (จะโหลดให้ครั้งแรกถ้ายังไม่มีข้อมูลในเบราว์เซอร์นี้)
+    // เพลงที่อัปโหลดไว้บน Cloudinary (ระบบจะซิงค์เพลงใหม่เข้าอัตโนมัติ)
     const INITIAL_SONGS = [
+      {
+        id: 'pu-ya-pan-lan-20261209',
+        title: 'ปู่ย่า พันล้าน',
+        artist: 'ไม่ระบุศิลปิน',
+        audioUrl: 'https://res.cloudinary.com/xn7rvu6g/video/upload/v1796805663/cloud-music/audio/bwgrg8fnrop3vf89bput.mp4',
+        audioPublicId: 'cloud-music/audio/bwgrg8fnrop3vf89bput',
+        coverUrl: null,
+        coverPublicId: null,
+        duration: 1107.375465,
+        format: 'MP4',
+        bytes: 19323578,
+        createdAt: '2026-12-09T08:41:03Z',
+      },
       {
         id: '8f3f8cb5-590b-4eb2-8279-45856d4c6dc6',
         title: '202612091249-_2_',
@@ -1663,15 +1677,41 @@
     }
 
     // LocalStorage Persistence
+    function getDeletedIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markSongDeleted(id) {
+      try {
+        const deleted = getDeletedIds();
+        deleted.add(id);
+        localStorage.setItem(DELETED_KEY, JSON.stringify([...deleted]));
+      } catch {}
+    }
+
     function loadSongsFromStorage() {
+      const deletedIds = getDeletedIds();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw === null) {
-          state.songs = [...INITIAL_SONGS];
+          state.songs = INITIAL_SONGS.filter((s) => !deletedIds.has(s.id));
           saveSongsToStorage();
         } else {
           const parsed = JSON.parse(raw);
-          state.songs = Array.isArray(parsed) ? parsed : [];
+          const stored = Array.isArray(parsed) ? parsed : [];
+          const existingIds = new Set(stored.map((s) => s.id));
+          const existingUrls = new Set(stored.map((s) => s.audioUrl));
+          const missingDefaults = INITIAL_SONGS.filter(
+            (s) => !deletedIds.has(s.id) && !existingIds.has(s.id) && !existingUrls.has(s.audioUrl)
+          );
+          state.songs = [...missingDefaults, ...stored];
+          if (missingDefaults.length > 0) saveSongsToStorage();
         }
       } catch {
         state.songs = [...INITIAL_SONGS];
@@ -2093,6 +2133,7 @@
       }
 
       state.songs = state.songs.filter((s) => s.id !== song.id);
+      markSongDeleted(song.id);
       saveSongsToStorage();
       applyFilterAndRender();
       showToast(`ลบเพลง "${song.title}" เรียบร้อยแล้ว`, 'success');
